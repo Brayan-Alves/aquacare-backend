@@ -53,17 +53,17 @@ public class RegistroParametroController {
 
     public record RegistroParametroResponse(int idParametro, int idAquario, LocalDateTime dataHora, float ph,
             float temperatura, float amonia, Float nitrato, Float nitrito, Float gh, Float kh, Float co2,
-            Float salinidade, Float calcio, Float magnesio, List<AlertaResponse> alertas) {
+            Float salinidade, Float calcio, Float magnesio, Float od, List<AlertaResponse> alertas) {
         public static RegistroParametroResponse from(RegistroParametro registro, List<AlertaResponse> alertas) {
             return new RegistroParametroResponse(registro.getIdParametro(), registro.getAquario().getId(),
                     registro.getDataHora(), registro.getPh(), registro.getTemperatura(), registro.getAmonia(),
                     registro.getNitrato(), registro.getNitrito(), registro.getGh(), registro.getKh(), registro.getCo2(),
-                    registro.getSalinidade(), registro.getCalcio(), registro.getMagnesio(), alertas);
+                    registro.getSalinidade(), registro.getCalcio(), registro.getMagnesio(), registro.getOd(), alertas);
         }
     }
 
     public record DadosRequest(int idAquario, float ph, float temperatura, float amonia, Float nitrato, Float nitrito,
-            Float gh, Float kh, Float co2, Float salinidade, Float calcio, Float magnesio) {
+            Float gh, Float kh, Float co2, Float salinidade, Float calcio, Float magnesio, Float od) {
     }
 
     @PostMapping("/cadastrar")
@@ -86,6 +86,7 @@ public class RegistroParametroController {
         registro.setMagnesio(dados.magnesio());
         registro.setNitrato(dados.nitrato());
         registro.setNitrito(dados.nitrito());
+        registro.setOd(dados.od());
         registro.setPh(dados.ph());
         registro.setSalinidade(dados.salinidade());
         registro.setTemperatura(dados.temperatura());
@@ -139,6 +140,7 @@ public class RegistroParametroController {
         registro.setMagnesio(dados.magnesio());
         registro.setNitrato(dados.nitrato());
         registro.setNitrito(dados.nitrito());
+        registro.setOd(dados.od());
         registro.setPh(dados.ph());
         registro.setSalinidade(dados.salinidade());
         registro.setTemperatura(dados.temperatura());

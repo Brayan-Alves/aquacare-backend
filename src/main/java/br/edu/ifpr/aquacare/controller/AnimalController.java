@@ -30,14 +30,14 @@ public class AnimalController {
         this.animalService = animalService;
     }
 
-    public record AnimalResponse(int idAnimal, String nomePopular, String nomeCientifico, String descricao, float tempMin, float tempMax, float phMin, float phMax, Float ghMin, Float ghMax, Float salinidadeMin, Float salinidadeMax, Agressividade agressividade, PadraoTerritorial padraoTerritorial, float tamanhoMedio, RegiaoNado regiaoNado, String habitoAlimentar, Float lc50Amonia, Float lc50Nitrito, Sensibilidade sensibilidadeAmonia, Sensibilidade sensibilidadeNitrito, Sensibilidade sensibilidadeNitrato, Integer quantidadeMinimaGrupo){
+    public record AnimalResponse(int idAnimal, String nomePopular, String nomeCientifico, String descricao, float tempMin, float tempMax, float phMin, float phMax, Float ghMin, Float ghMax, Float salinidadeMin, Float salinidadeMax, Agressividade agressividade, PadraoTerritorial padraoTerritorial, float tamanhoMaximo, RegiaoNado regiaoNado, String habitoAlimentar, Float lc50Amonia, Float lc50Nitrito, Sensibilidade sensibilidadeAmonia, Sensibilidade sensibilidadeNitrito, Sensibilidade sensibilidadeNitrato, Integer quantidadeMinimaGrupo){
         public static AnimalResponse from(Animal animal){
-            return new AnimalResponse(animal.getIdAnimal(), animal.getNomePopular(), animal.getNomeCientifico(), animal.getDescricao(), animal.getTempMin(), animal.getTempMax(), animal.getPhMin(), animal.getPhMax(), animal.getGhMin(), animal.getGhMax(), animal.getSalinidadeMin(), animal.getSalinidadeMax(), animal.getAgressividade(), animal.getPadraoTerritorial(), animal.getTamanhoMedio(), animal.getRegiaoNado(), animal.getHabitoAlimentar(), animal.getLc50Amonia(), animal.getLc50Nitrito(), animal.getSensibilidadeAmonia(), animal.getSensibilidadeNitrito(), animal.getSensibilidadeNitrato(), animal.getQuantidadeMinimaGrupo());
+            return new AnimalResponse(animal.getIdAnimal(), animal.getNomePopular(), animal.getNomeCientifico(), animal.getDescricao(), animal.getTempMin(), animal.getTempMax(), animal.getPhMin(), animal.getPhMax(), animal.getGhMin(), animal.getGhMax(), animal.getSalinidadeMin(), animal.getSalinidadeMax(), animal.getAgressividade(), animal.getPadraoTerritorial(), animal.getTamanhoMaximo(), animal.getRegiaoNado(), animal.getHabitoAlimentar(), animal.getLc50Amonia(), animal.getLc50Nitrito(), animal.getSensibilidadeAmonia(), animal.getSensibilidadeNitrito(), animal.getSensibilidadeNitrato(), animal.getQuantidadeMinimaGrupo());
     }
 }
 
 
-    public record DadosRequest(String nomePopular, String nomeCientifico, String descricao, float tempMin, float tempMax, float phMin, float phMax, Float ghMin, Float ghMax, Float salinidadeMin, Float salinidadeMax, Agressividade agressividade, PadraoTerritorial padraoTerritorial, float tamanhoMedio, RegiaoNado regiaoNado, String habitoAlimentar, Float lc50Amonia, Float lc50Nitrito, Sensibilidade sensibilidadeAmonia, Sensibilidade sensibilidadeNitrito, Sensibilidade sensibilidadeNitrato, Integer quantidadeMinimaGrupo){}
+    public record DadosRequest(String nomePopular, String nomeCientifico, String descricao, float tempMin, float tempMax, float phMin, float phMax, Float ghMin, Float ghMax, Float salinidadeMin, Float salinidadeMax, Agressividade agressividade, PadraoTerritorial padraoTerritorial, float tamanhoMaximo, RegiaoNado regiaoNado, String habitoAlimentar, Float lc50Amonia, Float lc50Nitrito, Sensibilidade sensibilidadeAmonia, Sensibilidade sensibilidadeNitrito, Sensibilidade sensibilidadeNitrato, Integer quantidadeMinimaGrupo){}
 
     @PostMapping("/cadastrar")
     public ResponseEntity<Void> cadastrar(@RequestBody DadosRequest dados){
@@ -64,7 +64,7 @@ public class AnimalController {
         animal.setSensibilidadeAmonia(dados.sensibilidadeAmonia());
         animal.setSensibilidadeNitrato(dados.sensibilidadeNitrato());
         animal.setSensibilidadeNitrito(dados.sensibilidadeNitrito());
-        animal.setTamanhoMedio(dados.tamanhoMedio());
+        animal.setTamanhoMaximo(dados.tamanhoMaximo());
 
         animalService.cadastrar(animal);
         return ResponseEntity.status(HttpStatus.CREATED).build();
@@ -129,7 +129,7 @@ public class AnimalController {
         animal.setSensibilidadeAmonia(dados.sensibilidadeAmonia());
         animal.setSensibilidadeNitrato(dados.sensibilidadeNitrato());
         animal.setSensibilidadeNitrito(dados.sensibilidadeNitrito());
-        animal.setTamanhoMedio(dados.tamanhoMedio());
+        animal.setTamanhoMaximo(dados.tamanhoMaximo());
         animal.setTempMax(dados.tempMax());
         animal.setTempMin(dados.tempMin());
 

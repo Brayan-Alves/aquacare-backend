@@ -69,7 +69,7 @@ public class AnimalService {
         animal.setGhMax(dadosAtualizados.getGhMax());
         animal.setLc50Amonia(dadosAtualizados.getLc50Amonia());
         animal.setLc50Nitrito(dadosAtualizados.getLc50Nitrito());
-        animal.setTamanhoMedio(dadosAtualizados.getTamanhoMedio());
+        animal.setTamanhoMaximo(dadosAtualizados.getTamanhoMaximo());
         animal.setRegiaoNado(dadosAtualizados.getRegiaoNado());
         animal.setSalinidadeMin(dadosAtualizados.getSalinidadeMin());
         animal.setSalinidadeMax(dadosAtualizados.getSalinidadeMax());

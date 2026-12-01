@@ -47,6 +47,7 @@ public class RegistroParametroService {
         registro.setSalinidade(dadosAtualizados.getSalinidade());
         registro.setCalcio(dadosAtualizados.getCalcio());
         registro.setMagnesio(dadosAtualizados.getMagnesio());
+        registro.setOd(dadosAtualizados.getOd());
 
         if(registro.getAquario().getTipoAgua() == TipoAgua.MARINHO && registro.getSalinidade() == null){
             throw new IllegalArgumentException("Salinidade é obrigatória para o registro de parâmetros em aquários marinhos.");

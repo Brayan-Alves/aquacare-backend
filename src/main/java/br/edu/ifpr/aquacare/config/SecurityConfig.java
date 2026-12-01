@@ -42,6 +42,8 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.DELETE, "/animal/**", "/planta/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/animal/**", "/planta/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.GET, "/aquarios/listar-todos").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.GET, "/solicitacao-especie/pendentes").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.PUT, "/solicitacao-especie/*/atender", "/solicitacao-especie/*/recusar").hasRole("ADMIN")
             .requestMatchers("/error").permitAll()
             .anyRequest().authenticated()
         )

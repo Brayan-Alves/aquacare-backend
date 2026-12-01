@@ -50,8 +50,8 @@ public class CompatibilidadeService {
     }
 
     private boolean riscoPredacao(Animal existente, Animal novoAnimal) {
-        float maior = Math.max(existente.getTamanhoMedio(), novoAnimal.getTamanhoMedio());
-        float menor = Math.min(existente.getTamanhoMedio(), novoAnimal.getTamanhoMedio());
+        float maior = Math.max(existente.getTamanhoMaximo(), novoAnimal.getTamanhoMaximo());
+        float menor = Math.min(existente.getTamanhoMaximo(), novoAnimal.getTamanhoMaximo());
         return (maior / menor) >= RAZAO_PREDACAO_MAXIMA;
     }
     private String numero(float valor) {
@@ -123,13 +123,13 @@ public class CompatibilidadeService {
         }
 
         if (riscoPredacao(a, b)) {
-            Animal maior = a.getTamanhoMedio() >= b.getTamanhoMedio() ? a : b;
+            Animal maior = a.getTamanhoMaximo() >= b.getTamanhoMaximo() ? a : b;
             Animal menor = maior == a ? b : a;
-            float razao = maior.getTamanhoMedio() / menor.getTamanhoMedio();
+            float razao = maior.getTamanhoMaximo() / menor.getTamanhoMaximo();
             return Optional.of(new Incompatibilidade(
-                    "Risco de predação: " + maior.getNomePopular() + " (" + numero(maior.getTamanhoMedio())
+                    "Risco de predação: " + maior.getNomePopular() + " (" + numero(maior.getTamanhoMaximo())
                             + " cm) tem " + numero(razao) + " vezes o tamanho de " + menor.getNomePopular() + " ("
-                            + numero(menor.getTamanhoMedio()) + " cm) e pode tentar comê-lo.",
+                            + numero(menor.getTamanhoMaximo()) + " cm) e pode tentar comê-lo.",
                     "Peixes que cabem na boca de outro costumam virar alimento, principalmente à noite. A forma "
                             + "segura de resolver é manter as espécies em aquários separados ou trocar uma delas por "
                             + "outra de porte parecido (menos de " + numero(RAZAO_PREDACAO_MAXIMA)
@@ -158,36 +158,6 @@ public class CompatibilidadeService {
                     || faixasIncompativeis(existente.getTempMin(), existente.getTempMax(), novoAnimal.getTempMin(),
                             novoAnimal.getTempMax())) {
                 throw new IllegalArgumentException(novoAnimal.getNomePopular() + " é incompatível com "
-                        + existente.getNomePopular() + ": faixas de pH ou temperatura não se sobrepõem.");
-            }
-        }
-    }
-
-    public void validarNovaPlanta(int idAquario, Planta novaPlanta) {
-        List<AnimalAquario> animaisAssociados = animalAquarioRepository.findByAquarioId(idAquario);
-        List<PlantaAquario> plantasAssociadas = plantaAquarioRepository.findByAquarioId(idAquario);
-
-        for (AnimalAquario animalAquario : animaisAssociados) {
-            Animal existente = animalAquario.getAnimal();
-
-            if (faixasIncompativeis(existente.getPhMin(), existente.getPhMax(), novaPlanta.getPhMin(),
-                    novaPlanta.getPhMax())
-                    || (faixasIncompativeis(existente.getTempMin(), existente.getTempMax(), novaPlanta.getTempMin(),
-                            novaPlanta.getTempMax()))) {
-                throw new IllegalArgumentException(novaPlanta.getNomePopular() + " é incompatível com "
-                        + existente.getNomePopular() + ": faixas de pH ou temperatura não se sobrepõem.");
-            }
-
-        }
-
-        for (PlantaAquario plantaAquario : plantasAssociadas) {
-            Planta existente = plantaAquario.getPlanta();
-
-            if (faixasIncompativeis(existente.getPhMin(), existente.getPhMax(), novaPlanta.getPhMin(),
-                    novaPlanta.getPhMax())
-                    || faixasIncompativeis(existente.getTempMin(), existente.getTempMax(), novaPlanta.getTempMin(),
-                            novaPlanta.getTempMax())) {
-                throw new IllegalArgumentException(novaPlanta.getNomePopular() + " é incompatível com "
                         + existente.getNomePopular() + ": faixas de pH ou temperatura não se sobrepõem.");
             }
         }

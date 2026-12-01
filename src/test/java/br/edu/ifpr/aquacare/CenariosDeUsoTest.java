@@ -24,9 +24,11 @@ import br.edu.ifpr.aquacare.entity.AnimalAquario;
 import br.edu.ifpr.aquacare.entity.Aquario;
 import br.edu.ifpr.aquacare.entity.Equipamento;
 import br.edu.ifpr.aquacare.entity.Planta;
+import br.edu.ifpr.aquacare.entity.PlantaAquario;
 import br.edu.ifpr.aquacare.entity.RegistroParametro;
 import br.edu.ifpr.aquacare.enums.Agressividade;
 import br.edu.ifpr.aquacare.enums.EstadoAquario;
+import br.edu.ifpr.aquacare.enums.Iluminacao;
 import br.edu.ifpr.aquacare.enums.PadraoTerritorial;
 import br.edu.ifpr.aquacare.enums.Parametro;
 import br.edu.ifpr.aquacare.enums.RegiaoNado;
@@ -122,7 +124,7 @@ class CenariosDeUsoTest {
         a.setAgressividade(agr);
         a.setPadraoTerritorial(terr);
         a.setRegiaoNado(regiao);
-        a.setTamanhoMedio(tamanhoCm);
+        a.setTamanhoMaximo(tamanhoCm);
         a.setSensibilidadeAmonia(Sensibilidade.MEDIA);
         a.setSensibilidadeNitrito(Sensibilidade.MEDIA);
         a.setSensibilidadeNitrato(Sensibilidade.MEDIA);
@@ -143,6 +145,14 @@ class CenariosDeUsoTest {
 
     private void aquarioCom(AnimalAquario... associados) {
         when(animalAquarioRepo.findByAquarioId(ID_AQUARIO)).thenReturn(List.of(associados));
+    }
+
+    private PlantaAquario noAquario(Planta planta, int quantidade) {
+        PlantaAquario pa = new PlantaAquario();
+        pa.setPlanta(planta);
+        pa.setAquario(aquarioDoce);
+        pa.setQuantidade(quantidade);
+        return pa;
     }
 
     private static RegistroParametro registro(Aquario aquario, float ph, float temp, float amonia, Float nitrito, Float salinidade) {
@@ -264,10 +274,12 @@ class CenariosDeUsoTest {
         p.setPhMax(7.0f);
         p.setTempMin(20f);
         p.setTempMax(28f);
+        p.setIluminacao(Iluminacao.BAIXA);
         aquarioCom(noAquario(a, 1));
-        String r = validar(() -> compatibilidade.validarNovaPlanta(ID_AQUARIO, p));
-        registrar("C8", "Compatibilidade", "Planta pH 5,5–7,0 × animal pH 7,5–8,5", "Rejeitar (pH)", r);
-        assertEquals(true, r.startsWith("Rejeitado"));
+        when(plantaAquarioRepo.findByAquarioId(ID_AQUARIO)).thenReturn(List.of(noAquario(p, 1)));
+        String r = diagnosticar(registro(aquarioDoce, 8.0f, 25f, 0f, null, null));
+        registrar("C8", "Compatibilidade", "Planta pH 5,5–7,0 × animal pH 7,5–8,5", "Atenção (pH)", r);
+        assertEquals(true, r.startsWith(EstadoAquario.ATENCAO.name()) && r.contains("pH"));
     }
 
     // ---------------------------------------------------------------- toxicidade
@@ -468,6 +480,65 @@ class CenariosDeUsoTest {
         Alerta alerta = diagnostico.diagnosticar(ID_AQUARIO).alertas().stream()
                 .filter(a -> a.parametro() == Parametro.COMPATIBILIDADE).findFirst().orElseThrow();
         assertEquals(true, alerta.recomendacao().contains("aquários separados"));
+    }
+
+    // ---------------------------------------------------------------- novos parâmetros (nitrato, gH, salinidade, KH, CO2, OD)
+
+    @Test @Order(27)
+    void d12_d14_novosParametrosPorEspecie() {
+        Animal especieNitrato = pacifico("Espécie A", 6.5f, 8.5f, 22f, 30f, RegiaoNado.MEIO, 4f);
+        aquarioCom(noAquario(especieNitrato, 1));
+        RegistroParametro registroNitrato = registro(aquarioDoce, 7.0f, 25f, 0.1f, null, null);
+        registroNitrato.setNitrato(60f);
+        String r12 = diagnosticar(registroNitrato);
+        registrar("D12", "Diagnóstico", "Nitrato 60 mg/L (limite 50; sensibilidade média)", "ATENCAO (nitrato)", r12);
+        assertEquals(true, r12.startsWith(EstadoAquario.ATENCAO.name()) && r12.contains("Nitrato"));
+
+        Animal especieGh = pacifico("Espécie A", 6.0f, 8.0f, 22f, 28f, RegiaoNado.MEIO, 4f);
+        especieGh.setGhMin(4f);
+        especieGh.setGhMax(8f);
+        aquarioCom(noAquario(especieGh, 1));
+        RegistroParametro registroGh = registro(aquarioDoce, 7.0f, 25f, 0.1f, null, null);
+        registroGh.setGh(10f);
+        String r13 = diagnosticar(registroGh);
+        registrar("D13", "Diagnóstico", "gH 10 (faixa da espécie 4–8)", "ATENCAO (gH)", r13);
+        assertEquals(true, r13.startsWith(EstadoAquario.ATENCAO.name()) && r13.contains("gH"));
+
+        Animal especieSalinidade = pacifico("Espécie M", 8.0f, 8.4f, 24f, 28f, RegiaoNado.MEIO, 5f);
+        especieSalinidade.setSalinidadeMin(30f);
+        especieSalinidade.setSalinidadeMax(35f);
+        aquarioCom(noAquario(especieSalinidade, 1));
+        RegistroParametro registroSalinidade = registro(aquario(TipoAgua.MARINHO, 100f), 8.2f, 25f, 0.05f, null, 20f);
+        String r14 = diagnosticar(registroSalinidade);
+        registrar("D14", "Diagnóstico (marinho)", "Salinidade 20 (faixa da espécie 30–35)", "CRITICO (salinidade)", r14);
+        assertEquals(true, r14.startsWith(EstadoAquario.CRITICO.name()) && r14.contains("Salinidade"));
+    }
+
+    @Test @Order(28)
+    void d15_d17_novosParametrosUnicos() {
+        Animal especieKh = pacifico("Espécie M", 8.0f, 8.4f, 24f, 28f, RegiaoNado.MEIO, 5f);
+        aquarioCom(noAquario(especieKh, 1));
+        RegistroParametro registroKh = registro(aquario(TipoAgua.MARINHO, 100f), 8.2f, 25f, 0.05f, null, 35f);
+        registroKh.setKh(25f);
+        String r15 = diagnosticar(registroKh);
+        registrar("D15", "Diagnóstico (marinho)", "KH 25 dKH (faixa 5–20)", "ATENCAO (KH)", r15);
+        assertEquals(true, r15.startsWith(EstadoAquario.ATENCAO.name()) && r15.contains("KH"));
+
+        Aquario doceComCo2 = aquario(TipoAgua.DOCE, 100f);
+        doceComCo2.setInjecaoCO2(true);
+        aquarioCom(noAquario(especieDiagnostico(), 1));
+        RegistroParametro registroCo2 = registro(doceComCo2, 7.0f, 25f, 0.1f, null, null);
+        registroCo2.setCo2(40f);
+        String r16 = diagnosticar(registroCo2);
+        registrar("D16", "Diagnóstico", "CO2 40 mg/L (injeção ativa; limite 30)", "ATENCAO (CO2)", r16);
+        assertEquals(true, r16.startsWith(EstadoAquario.ATENCAO.name()) && r16.contains("CO2"));
+
+        aquarioCom(noAquario(especieDiagnostico(), 1));
+        RegistroParametro registroOd = registro(aquarioDoce, 7.0f, 25f, 0.1f, null, null);
+        registroOd.setOd(4f);
+        String r17 = diagnosticar(registroOd);
+        registrar("D17", "Diagnóstico", "OD 4 mg/L (limite 6)", "ATENCAO (OD)", r17);
+        assertEquals(true, r17.startsWith(EstadoAquario.ATENCAO.name()) && r17.contains("Oxigênio"));
     }
 
     // ---------------------------------------------------------------- casos de borda (robustez)

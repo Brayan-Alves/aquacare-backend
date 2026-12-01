@@ -68,6 +68,9 @@ public class RegistroParametro {
     @Column(nullable = true)
     private Float magnesio;
 
+    @Column(nullable = true)
+    private Float od;
+
     @OneToMany(mappedBy = "registro", cascade = CascadeType.REMOVE)
     private List<AlertaRegistro> alertas;   
 

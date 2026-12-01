@@ -60,7 +60,7 @@ public class Animal {
     private PadraoTerritorial padraoTerritorial;
 
     @Column(nullable = false)
-    private float tamanhoMedio;
+    private float tamanhoMaximo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -69,9 +69,12 @@ public class Animal {
     @Column(nullable = false, length = 20)
     private String habitoAlimentar;
 
+    // mg/L de NH3 não-ionizado; se a fonte reportar CL50 de amônia total (mM/mg de N), converter
+    // para NH3 não-ionizado usando o pH/temperatura do próprio ensaio antes de cadastrar aqui.
     @Column(nullable = true)
     private Float lc50Amonia;
 
+    // mg/L de NO2- (nitrito total), na mesma unidade do campo "nitrito" de RegistroParametro.
     @Column(nullable = true)
     private Float lc50Nitrito;
 
