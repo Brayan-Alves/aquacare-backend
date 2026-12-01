@@ -91,7 +91,7 @@ class CenariosDeUsoTest {
         analise = new AnaliseParametroService(animalAquarioRepo, toxicidade);
         diagnostico = new DiagnosticoService(registroRepo, animalAquarioRepo, analise, compatibilidade, aquarioServico,
                 plantaAquarioRepo, equipamentoRepo);
-        recomendacao = new RecomendacaoService(animalAquarioRepo, animalRepo, compatibilidade, aquarioServico);
+        recomendacao = new RecomendacaoService(animalAquarioRepo, animalRepo, compatibilidade, aquarioServico, analise);
         dimensionamento = new DimensionamentoService();
 
         aquarioDoce = aquario(TipoAgua.DOCE, 100f);

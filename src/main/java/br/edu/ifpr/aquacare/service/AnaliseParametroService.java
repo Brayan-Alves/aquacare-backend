@@ -21,14 +21,14 @@ public class AnaliseParametroService {
     private static final float LIMITE_NITRITO_BASE = 0.5f;
     private static final float LIMITE_NITRATO_BASE = 50f;
     private static final float FATOR_SEGURANCA_CL50 = 0.10f;
-    private static final float CALCIO_MIN = 380f;
-    private static final float CALCIO_MAX = 450f;
-    private static final float MAGNESIO_MIN = 1250f;
-    private static final float MAGNESIO_MAX = 1400f;
-    private static final float KH_MIN = 5f;
-    private static final float KH_MAX = 20f;
-    private static final float CO2_MAXIMO = 30f;
-    private static final float OD_MINIMO = 6f;
+    static final float CALCIO_MIN = 380f;
+    static final float CALCIO_MAX = 450f;
+    static final float MAGNESIO_MIN = 1250f;
+    static final float MAGNESIO_MAX = 1400f;
+    static final float KH_MIN = 5f;
+    static final float KH_MAX = 20f;
+    static final float CO2_MAXIMO = 30f;
+    static final float OD_MINIMO = 6f;
 
     private final AnimalAquarioRepository animalAquarioRepository;
     private final ToxicidadeService toxicidadeService;
@@ -192,21 +192,21 @@ public class AnaliseParametroService {
         return alertas;
     }
 
-    private float limiteNH3(Animal animal) {
+    float limiteNH3(Animal animal) {
         if (animal.getLc50Amonia() != null) {
             return animal.getLc50Amonia() * FATOR_SEGURANCA_CL50;
         }
         return limitePorSensibilidade(animal.getSensibilidadeAmonia(), LIMITE_NH3_BASE);
     }
 
-    private float limiteNitrito(Animal animal) {
+    float limiteNitrito(Animal animal) {
         if (animal.getLc50Nitrito() != null) {
             return animal.getLc50Nitrito() * FATOR_SEGURANCA_CL50;
         }
         return limitePorSensibilidade(animal.getSensibilidadeNitrito(), LIMITE_NITRITO_BASE);
     }
 
-    private float limiteNitrato(Animal animal) {
+    float limiteNitrato(Animal animal) {
         return limitePorSensibilidade(animal.getSensibilidadeNitrato(), LIMITE_NITRATO_BASE);
     }
 

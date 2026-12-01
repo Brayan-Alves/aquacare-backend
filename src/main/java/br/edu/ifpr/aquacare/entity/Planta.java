@@ -30,7 +30,7 @@ public class Planta {
     @Column(nullable = false, length = 100)
     private String nomeCientifico;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = 1000)
     private String descricao;
 
     @Enumerated(EnumType.STRING)
